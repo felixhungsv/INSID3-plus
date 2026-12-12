@@ -15,6 +15,10 @@ def get_args_parser() -> argparse.ArgumentParser:
 
     # Model
     parser.add_argument(
+        "--local-matching", action="store_true",
+        help="1-shot local foreground/background voting instead of cluster aggregation and SS",
+    )
+    parser.add_argument(
         "--model-size",
         default="large",
         choices=["small", "base", "large"],

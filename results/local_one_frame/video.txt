@@ -1,0 +1,12 @@
+videos frames empty 16 465 5
+setting coverage middle uncertain active unstable random vs_random_same_frames vs_middle_same_frames base
+original 6.195 4.526 0.207 0.919 5.091 4.849 1.402 1.686 84.595
+43 6.001 4.511 4.623 4.623 5.201 4.892 1.141 1.44 84.57
+44 6.943 5.454 5.715 5.715 6.1 5.843 1.136 1.449 83.626
+mean 6.379 4.83 3.515 3.753 5.464 5.195 1.226 1.525 84.264
+coverage gain 6.379 CI [ 1.871 12.793] win loss 15 1 median 2.72
+coverage-random 1.185 CI [0.31  2.339] win loss 12 4 median 0.703
+coverage-middle 1.549 CI [-0.319  4.233] win loss 9 5 median 0.037
+coverage-random common 1.226 CI [0.343 2.379] win loss 12 4 median 0.792
+coverage-middle common 1.525 CI [-0.34   4.187] win loss 8 6 median 0.054
+changed coverage choice 4

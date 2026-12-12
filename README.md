@@ -1,3 +1,5 @@
+> [局部匹配與影片單幀修正：使用方法、三組抽樣與限制](results/local_one_frame/README.md)
+>
 > ## 📌 About this fork（CVPDL 期末專案）
 >
 > This repository is a fork of the official [INSID3](https://github.com/visinf/insid3) code (commit `0c165a1`) with our training-free improvements and a video extension. Every new feature is an option; **with the defaults, outputs are pixel-identical to the official code** (`tools/check_equivalence.py`).

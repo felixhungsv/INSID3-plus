@@ -114,8 +114,10 @@ class INSID3(nn.Module):
         split_sep: float | None = None,
         split_dsim: float = 0.15,
         basis_eval: bool = False,
+        local_matching: bool = False,
     ):
         super().__init__()
+        self.local_matching = local_matching
         self.encoder = encoder
         self.device = device
         self.image_size = image_size
@@ -356,6 +358,18 @@ class INSID3(nn.Module):
             out = self._finalize_mask(candidate_mask, tgt_image)
             self.last_timing = timer.t
             return out
+
+        if self.local_matching:
+            if S != 1:
+                raise ValueError("Local matching expects exactly one reference.")
+            from .local_matching import local_mask
+            foreground = downsample_mask(ref_masks[:1], h, w).reshape(h, w)
+            local = local_mask(feat_refs_deb[0, 0], feat_tgt_deb[0], foreground)
+            if local is not None:
+                timer.lap('local_matching')
+                out = self._finalize_mask(local, tgt_image)
+                self.last_timing = timer.t
+                return out
 
         # Fine-grained clustering
         feat_tgt_flat = feat_tgt[0].reshape(C, -1).permute(1, 0)
