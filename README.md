@@ -1,3 +1,5 @@
+> [Cycle + Semantic：執行方式、消融結果與驗證範圍](docs/cycle_semantic.md)
+>
 > [局部匹配與影片單幀修正：使用方法、三組抽樣與限制](results/local_one_frame/README.md)
 >
 > ## 📌 About this fork（CVPDL 期末專案）

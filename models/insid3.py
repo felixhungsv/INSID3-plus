@@ -115,8 +115,19 @@ class INSID3(nn.Module):
         split_dsim: float = 0.15,
         basis_eval: bool = False,
         local_matching: bool = False,
+        cycle_semantic: bool = False,
     ):
         super().__init__()
+        self.cycle_semantic = cycle_semantic
+        if cycle_semantic:
+            if local_matching or tau_select or adaptive_rho > 0:
+                raise ValueError("Cycle-semantic requires MG. Disable local-only and adaptive tau modes.")
+            cuts = [0.5, 0.6, 0.7, 0.8]
+            if tau_ensemble and list(tau_ensemble) != cuts:
+                raise ValueError("Cycle-semantic uses tau cuts 0.5, 0.6, 0.7, 0.8.")
+            if self_support not in (0.0, 0.5) or ss_max_ref_drop not in (None, 0.1) or self_support_iters != 1:
+                raise ValueError("Cycle-semantic uses one SS step (0.5) and a leak gate (0.1).")
+            tau_ensemble, self_support, ss_max_ref_drop = cuts, 0.5, 0.1
         self.local_matching = local_matching
         self.encoder = encoder
         self.device = device
@@ -272,6 +283,8 @@ class INSID3(nn.Module):
         timer = _Timer(self.profile)
         timer.start()
         S = ref_images.shape[0]
+        if self.cycle_semantic and S != 1:
+            raise ValueError("Cycle-semantic expects exactly one reference.")
         imgs = torch.cat([ref_images, tgt_image], dim=0).unsqueeze(0)
 
         # Feature extraction
@@ -439,14 +452,24 @@ class INSID3(nn.Module):
             # per-cut aggregation, pixel-wise majority vote.
             feat_tgt_deb_flat = feat_tgt_deb[0].reshape(C, -1).permute(1, 0)
             votes = torch.zeros(h, w, device=feat_tgt.device)
+            # Match the evaluation branch's per-cluster means for the new preset.
+            prototypes = compute_cluster_prototypes if self.cycle_semantic else compute_cluster_prototypes_fast
             for labels in scipy_multi_cut(feat_tgt_flat, self.tau_ensemble):
                 cl = labels.reshape(h, w)
                 Kc = int(cl.max().item()) + 1
-                cp = compute_cluster_prototypes_fast(feat_tgt_deb_flat, labels, Kc)
+                cp = prototypes(feat_tgt_deb_flat, labels, Kc)
                 votes += self._aggregate_with_support(
                     candidate_mask, cl, cp, Kc, ref_prototype, feat_tgt, feat_tgt_deb, h, w).float()
             pred_mask = votes > len(self.tau_ensemble) / 2
             timer.lap('clustering')
+            if self.cycle_semantic:
+                from .local_matching import cycle_semantic_mask
+
+                foreground = downsample_mask(ref_masks[:1], h, w).reshape(h, w)
+                pred_mask = cycle_semantic_mask(
+                    feat_refs_deb[0, 0], feat_tgt_deb[0], foreground, pred_mask
+                )
+                timer.lap('cycle_semantic')
             out = self._finalize_mask(pred_mask, tgt_image)
             timer.lap('finalize')
             self.last_timing = timer.t
@@ -515,8 +538,10 @@ class INSID3(nn.Module):
             mixed = F.normalize((1 - beta) * ref_prototype + beta * tgt_proto, dim=0)
             if self.ss_intra:
                 self._intra_override = F.normalize(feat_tgt[0][:, support].float().mean(dim=1), dim=0)
+            # The evaluated MG variant includes the first prediction in its SS candidate set.
+            ss_candidates = candidate_mask | pred_mask if self.cycle_semantic else candidate_mask
             new_mask = self._seed_and_aggregate(
-                candidate_mask, cluster_labels, cluster_protos, K,
+                ss_candidates, cluster_labels, cluster_protos, K,
                 mixed, feat_tgt, feat_tgt_deb, h, w
             )
             self._intra_override = None

@@ -14,7 +14,12 @@ def get_args_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser("INSID3 inference", add_help=False)
 
     # Model
-    parser.add_argument(
+    matching = parser.add_mutually_exclusive_group()
+    matching.add_argument(
+        "--cycle-semantic", action="store_true",
+        help="1-shot SS + leak gate + four-cut MG, then cycle selection and semantic refinement",
+    )
+    matching.add_argument(
         "--local-matching", action="store_true",
         help="1-shot local foreground/background voting instead of cluster aggregation and SS",
     )
