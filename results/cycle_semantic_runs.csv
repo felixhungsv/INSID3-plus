@@ -1,49 +1,121 @@
-method,dataset,fold,split,shots,crf,num_workers,questions,miou
-original,deepglobe,,test,1,True,0,600,47.45
-cycle-semantic,isic,,test,1,True,0,600,56.62
-original,isic,,test,1,True,0,600,54.93
-original,kvasir,,test,1,True,0,600,58.28
-cycle-semantic,deepglobe,,test,1,True,2,600,51.03
-main final,deepglobe,,test,1,True,2,600,51.62
-original,deepglobe,,test,1,True,2,600,48.76
-cycle-semantic,fss1000,,test,1,True,2,2400,87.67
-main final,fss1000,,test,1,True,2,2400,86.42
-cycle-semantic,isic,,test,1,True,2,600,55.7
-original,isic,,test,1,True,2,600,54.03
-cycle-semantic,kvasir,,test,1,True,2,600,65.94
-main final,kvasir,,test,1,True,2,600,61.69
-original,kvasir,,test,1,True,2,600,59.8
-cycle-semantic,lung,,test,1,True,2,600,87.6
-cycle-semantic,lvis,0,test,1,True,2,2300,43.35
-cycle-semantic,lvis,1,test,1,True,2,2300,44.32
-cycle-semantic,lvis,2,test,1,True,2,2300,46.03
-cycle-semantic,lvis,3,test,1,True,2,2300,49.74
-cycle-semantic,lvis,4,test,1,True,2,2300,41.66
-cycle-semantic,lvis,5,test,1,True,2,2300,46.75
-cycle-semantic,lvis,6,test,1,True,2,2300,50.23
-cycle-semantic,lvis,7,test,1,True,2,2300,44.12
-cycle-semantic,lvis,8,test,1,True,2,2300,44.75
-cycle-semantic,lvis,9,test,1,True,2,2300,43.6
-cycle-semantic,pascal5i,0,test,1,True,2,1000,74.88
-main final,pascal5i,0,test,1,True,2,1000,71.85
-cycle-semantic,pascal5i,1,test,1,True,2,1000,78.3
-main final,pascal5i,1,test,1,True,2,1000,76.5
-cycle-semantic,pascal5i,2,test,1,True,2,1000,77.4
-main final,pascal5i,2,test,1,True,2,1000,74.85
-cycle-semantic,pascal5i,3,test,1,True,2,1000,72.55
-main final,pascal5i,3,test,1,True,2,1000,69.87
-cycle-semantic,perseg,,test,1,True,2,176,95.1
-main final,perseg,,test,1,True,2,176,92.87
-original,perseg,,test,1,True,2,176,92.58
-cycle-semantic,coco,0,train,5,False,2,250,64.64
-cycle-semantic + intra-prop,coco,0,train,5,False,2,250,65.4
-main final,coco,0,train,5,False,2,250,64.32
-original,coco,0,train,5,False,2,250,62.28
-cycle-semantic,coco,1,train,5,False,2,250,66.64
-cycle-semantic + intra-prop,coco,1,train,5,False,2,250,67.01
-main final,coco,1,train,5,False,2,250,65.18
-original,coco,1,train,5,False,2,250,63.61
-cycle-semantic,lvis,0,train,5,False,2,250,13.34
-cycle-semantic + intra-prop,lvis,0,train,5,False,2,250,13.69
-main final,lvis,0,train,5,False,2,250,13.43
-original,lvis,0,train,5,False,2,250,12.46
+method,dataset,fold,split,seed,shots,crf,num_workers,questions,miou
+cycle-semantic + intra-prop,coco,0,test,0,1,True,0,1000,58.21
+cycle-semantic + intra-prop,coco,1,test,0,1,True,0,1000,61.86
+cycle-semantic + intra-prop,coco,2,test,0,1,True,0,1000,57.81
+cycle-semantic + intra-prop,coco,3,test,0,1,True,0,1000,59.54
+cycle-semantic,deepglobe,,test,0,1,True,0,600,49.5
+cycle-semantic + intra-prop,deepglobe,,test,0,1,True,0,600,50.52
+main final,deepglobe,,test,0,1,True,0,600,50.25
+original,deepglobe,,test,0,1,True,0,600,47.45
+cycle-semantic,deepglobe,,test,0,1,True,2,600,51.03
+main final,deepglobe,,test,0,1,True,2,600,51.62
+original,deepglobe,,test,0,1,True,2,600,48.76
+cycle-semantic,fss1000,,test,0,1,True,2,2400,87.67
+cycle-semantic + intra-prop,fss1000,,test,0,1,True,2,2400,87.76
+main final,fss1000,,test,0,1,True,2,2400,86.42
+cycle-semantic + intra-prop,isaid,0,test,0,1,True,0,3108,62.31
+cycle-semantic + intra-prop,isaid,1,test,0,1,True,0,3657,43.31
+cycle-semantic + intra-prop,isaid,2,test,0,1,True,0,3298,56.06
+cycle-semantic,isic,,test,0,1,True,0,600,56.62
+cycle-semantic + intra-prop,isic,,test,0,1,True,0,600,57.48
+main final,isic,,test,0,1,True,0,600,56.3
+original,isic,,test,0,1,True,0,600,54.93
+cycle-semantic,isic,,test,0,1,True,2,600,55.7
+original,isic,,test,0,1,True,2,600,54.03
+cycle-semantic,kvasir,,test,0,1,True,0,600,62.51
+cycle-semantic + intra-prop,kvasir,,test,0,1,True,0,600,62.87
+main final,kvasir,,test,0,1,True,0,600,56.98
+original,kvasir,,test,0,1,True,0,600,58.28
+cycle-semantic,kvasir,,test,0,1,True,2,600,65.94
+main final,kvasir,,test,0,1,True,2,600,61.69
+original,kvasir,,test,0,1,True,2,600,59.8
+cycle-semantic,lung,,test,0,1,True,0,600,87.9
+cycle-semantic + intra-prop,lung,,test,0,1,True,0,600,86.97
+cycle-semantic,lung,,test,0,1,True,2,600,87.6
+cycle-semantic + intra-prop,lvis,0,test,0,1,True,0,2300,43.52
+cycle-semantic,lvis,0,test,0,1,True,2,2300,43.35
+cycle-semantic + intra-prop,lvis,1,test,0,1,True,0,2300,43.73
+cycle-semantic,lvis,1,test,0,1,True,2,2300,44.32
+cycle-semantic + intra-prop,lvis,2,test,0,1,True,0,2300,44.7
+cycle-semantic,lvis,2,test,0,1,True,2,2300,46.03
+cycle-semantic + intra-prop,lvis,3,test,0,1,True,0,2300,48.96
+cycle-semantic,lvis,3,test,0,1,True,2,2300,49.74
+cycle-semantic + intra-prop,lvis,4,test,0,1,True,0,2300,41.08
+cycle-semantic,lvis,4,test,0,1,True,2,2300,41.66
+cycle-semantic + intra-prop,lvis,5,test,0,1,True,0,2300,47.26
+cycle-semantic,lvis,5,test,0,1,True,2,2300,46.75
+cycle-semantic + intra-prop,lvis,6,test,0,1,True,0,2300,49.24
+cycle-semantic,lvis,6,test,0,1,True,2,2300,50.23
+cycle-semantic + intra-prop,lvis,7,test,0,1,True,0,2300,47.09
+cycle-semantic,lvis,7,test,0,1,True,2,2300,44.12
+cycle-semantic + intra-prop,lvis,8,test,0,1,True,0,2300,45.8
+cycle-semantic,lvis,8,test,0,1,True,2,2300,44.75
+cycle-semantic + intra-prop,lvis,9,test,0,1,True,0,2300,42.27
+cycle-semantic,lvis,9,test,0,1,True,2,2300,43.6
+cycle-semantic + intra-prop,paco_part,0,test,0,1,True,0,2500,41.13
+cycle-semantic + intra-prop,paco_part,1,test,0,1,True,0,2500,47.03
+cycle-semantic + intra-prop,paco_part,2,test,0,1,True,0,2500,47.59
+cycle-semantic + intra-prop,paco_part,3,test,0,1,True,0,2500,40.33
+cycle-semantic,pascal5i,0,test,0,1,True,2,1000,74.88
+cycle-semantic + intra-prop,pascal5i,0,test,0,1,True,2,1000,75.06
+main final,pascal5i,0,test,0,1,True,2,1000,71.85
+cycle-semantic,pascal5i,1,test,0,1,True,2,1000,78.3
+cycle-semantic + intra-prop,pascal5i,1,test,0,1,True,2,1000,78.8
+main final,pascal5i,1,test,0,1,True,2,1000,76.5
+cycle-semantic,pascal5i,2,test,0,1,True,2,1000,77.4
+cycle-semantic + intra-prop,pascal5i,2,test,0,1,True,2,1000,78.01
+main final,pascal5i,2,test,0,1,True,2,1000,74.85
+cycle-semantic,pascal5i,3,test,0,1,True,2,1000,72.55
+cycle-semantic + intra-prop,pascal5i,3,test,0,1,True,2,1000,73.42
+main final,pascal5i,3,test,0,1,True,2,1000,69.87
+cycle-semantic + intra-prop,pascal_part,0,test,0,1,True,0,2500,53.33
+cycle-semantic + intra-prop,pascal_part,1,test,0,1,True,0,959,67.04
+cycle-semantic + intra-prop,pascal_part,2,test,0,1,True,0,2500,50.73
+cycle-semantic + intra-prop,pascal_part,3,test,0,1,True,0,2500,59.97
+cycle-semantic + intra-prop,perseg,,test,0,1,True,0,176,94.94
+cycle-semantic,perseg,,test,0,1,True,2,176,95.1
+main final,perseg,,test,0,1,True,2,176,92.87
+original,perseg,,test,0,1,True,2,176,92.58
+cycle-semantic + intra-prop,suim,,test,0,1,True,0,3859,59.88
+cycle-semantic,coco,0,train,0,1,False,0,250,59.63
+cycle-semantic,coco,0,train,1,1,False,0,250,61.55
+cycle-semantic,coco,0,train,2,1,False,0,250,61.78
+cycle-semantic + intra-prop,coco,0,train,0,1,False,0,250,61.0
+cycle-semantic + intra-prop,coco,0,train,1,1,False,0,250,62.06
+cycle-semantic + intra-prop,coco,0,train,2,1,False,0,250,61.79
+main final,coco,0,train,0,1,False,0,250,57.57
+main final,coco,0,train,1,1,False,0,250,60.1
+main final,coco,0,train,2,1,False,0,250,60.11
+original,coco,0,train,0,1,False,0,250,55.73
+cycle-semantic,coco,0,train,0,5,False,2,250,64.64
+cycle-semantic + intra-prop,coco,0,train,0,5,False,2,250,65.4
+main final,coco,0,train,0,5,False,2,250,64.32
+original,coco,0,train,0,5,False,2,250,62.28
+cycle-semantic,coco,1,train,0,1,False,0,250,61.43
+cycle-semantic,coco,1,train,1,1,False,0,250,55.79
+cycle-semantic,coco,1,train,2,1,False,0,250,57.61
+cycle-semantic + intra-prop,coco,1,train,0,1,False,0,250,62.37
+cycle-semantic + intra-prop,coco,1,train,1,1,False,0,250,56.46
+cycle-semantic + intra-prop,coco,1,train,2,1,False,0,250,58.64
+main final,coco,1,train,0,1,False,0,250,58.97
+main final,coco,1,train,1,1,False,0,250,54.92
+main final,coco,1,train,2,1,False,0,250,58.4
+original,coco,1,train,0,1,False,0,250,57.49
+cycle-semantic,coco,1,train,0,5,False,2,250,66.64
+cycle-semantic + intra-prop,coco,1,train,0,5,False,2,250,67.01
+main final,coco,1,train,0,5,False,2,250,65.18
+original,coco,1,train,0,5,False,2,250,63.61
+cycle-semantic,lvis,0,train,0,1,False,0,250,11.12
+cycle-semantic,lvis,0,train,1,1,False,0,250,10.54
+cycle-semantic,lvis,0,train,2,1,False,0,250,11.54
+cycle-semantic + intra-prop,lvis,0,train,0,1,False,0,250,11.26
+cycle-semantic + intra-prop,lvis,0,train,1,1,False,0,250,10.72
+cycle-semantic + intra-prop,lvis,0,train,2,1,False,0,250,11.69
+main final,lvis,0,train,0,1,False,0,250,11.09
+main final,lvis,0,train,1,1,False,0,250,10.76
+main final,lvis,0,train,2,1,False,0,250,11.47
+original,lvis,0,train,0,1,False,0,250,9.96
+cycle-semantic,lvis,0,train,0,5,False,2,250,13.34
+cycle-semantic + intra-prop,lvis,0,train,0,5,False,2,250,13.69
+main final,lvis,0,train,0,5,False,2,250,13.43
+original,lvis,0,train,0,5,False,2,250,12.46

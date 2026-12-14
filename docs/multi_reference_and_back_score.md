@@ -26,33 +26,47 @@ python tools/fsvos_minivspw.py --split val --fold 0 --back-score \
 python tools/fsvos_propfuse.py --split val --fold 0 --w 1 --score stab_back --pass2 'output/fsvos/{split}{fold}_tsel'
 ```
 
-## 圖片：cycle-semantic 的完整測試
+## 圖片：完整測試
 
 1 張參考圖、CRF、seed 0、完整測試集。每次執行的分數在 [results/cycle_semantic_runs.csv](../results/cycle_semantic_runs.csv)。
 
-**同一個環境、同一批題目（`--num-workers 2`）：**
+### 論文的 8 個資料集（`--num-workers 0`）
 
-| 資料集 | 原版 | main 最終版 | cycle-semantic |
-|---|---:|---:|---:|
-| PerSeg | 92.6 | 92.9 | **95.1** |
-| Kvasir-SEG | 59.8 | 61.7 | **65.9** |
-| PASCAL-5i（4 fold 平均） | 未跑 | 73.3 | **75.8** |
-| FSS-1000 | 未跑 | 86.4 | **87.7** |
-| DeepGlobe | 48.8 | **51.6** | 51.0 |
-| ISIC | 54.0 | 未跑 | **55.7** |
+前三欄不是這次跑的：論文的數字、`REPORT.md` 6.1 的 main 最終版，以及[隊友的 seed 0 成績](../results/benchmark_2026_12_14/README.md)。只有最後一欄是這次跑的，環境不同。
 
-**和 repo 主表比（題目不同，只能參考）：**
+| 資料集 | 論文 | main 最終版 | cycle-semantic（隊友） | cycle-semantic + 圖內傳播 |
+|---|---:|---:|---:|---:|
+| COCO-20i | 57.6 | 58.2 | 59.0 | **59.4** |
+| PASCAL-Part | 50.5 | 53.6 | 57.7 | **57.8** |
+| PACO-Part | 38.7 | 41.3 | 43.9 | **44.0** |
+| SUIM | 54.9 | 57.8 | 59.1 | **59.9** |
+| iSAID | 52.1 | 53.0 | 53.7 | **53.9** |
+| Chest X-ray | 78.8 | 81.6 | **87.9** | 87.0 |
+| LVIS-92i | 41.8 | 43.4 | **45.5** | 45.4 |
+| **7 組平均** | 53.5 | 55.6 | 58.11 | **58.18** |
+| ISIC | 54.4 | 56.8 | 56.6（這次跑的） | **57.5** |
+| **8 組平均** | 53.6 | 55.7 | – | **58.1** |
 
-| 資料集 | repo 原版 | repo main 最終版 | cycle-semantic |
-|---|---:|---:|---:|
-| LVIS-92i（10 fold 平均） | 41.95 | 43.36 | 45.45 |
-| Chest X-ray | 78.90 | 81.64 | 87.60 |
+- **進步來自 cycle-semantic，圖內傳播幾乎沒有幫助。** 7 組平均只多 0.07，27 個 fold 裡 16 個較高。Chest X-ray 反而低 0.95。
+- **LVIS 的進步來自多粒度分群（MG），不是 cycle-semantic。** 隊友的 MG 就有 45.52。
+- **環境對得起來：** Chest X-ray 只用 cycle-semantic，這次跑 87.90，隊友是 87.92。
+
+### 其他資料集（同一個環境、同一批題目）
+
+| 資料集 | 原版 | main 最終版 | cycle-semantic | cycle-semantic + 圖內傳播 |
+|---|---:|---:|---:|---:|
+| Kvasir-SEG | 58.3 | 57.0 | 62.5 | **62.9** |
+| DeepGlobe | 47.5 | 50.2 | 49.5 | **50.5** |
+| ISIC | 54.9 | 56.3 | 56.6 | **57.5** |
+| PerSeg | 92.6 | 92.9 | **95.1** | 94.9 |
+| PASCAL-5i（4 fold，`--num-workers 2`） | 未跑 | 73.3 | 75.8 | **76.3** |
+| FSS-1000（`--num-workers 2`） | 未跑 | 86.4 | 87.7 | **87.8** |
 
 ### 比較分數前要注意
 
 - **`--num-workers` 會改變題目。** 題目在讀檔時抽，每個讀檔程序有自己的亂數。Kvasir-SEG 和 DeepGlobe 用 0 個和 2 個程序抽到的 600 題沒有一題相同。要和主表比，請用預設的 0。PerSeg 的題目是固定的，不受影響。
 - **只有 600 題的資料集，換環境可能差到 1.5 分。** 用預設題目重跑原版：DeepGlobe 47.5（主表 47.5）、ISIC 54.9（主表 56.1）、Kvasir-SEG 58.3（主表 56.8，但影像來源可能不同）。比較方法時，請用同一個環境跑的數字。
-- **建議的設定是 `--cycle-semantic --intra-prop-w 0.7`。** 照 `REPORT.md` 5.2 用訓練集選（COCO fold 0、1 和 LVIS fold 0 各 250 題，seed 0、1、2）：三組平均比 main 最終版高 1.55（95% 信賴區間 +0.78～+2.00）；只用 cycle-semantic 是 +0.82（+0.03～+1.23）。這個設定的完整測試還在跑，所以上表只有 cycle-semantic。
+- **`--cycle-semantic --intra-prop-w 0.7` 是在看測試成績之前，用訓練集選的。** 照 `REPORT.md` 5.2 用訓練集選（COCO fold 0、1 和 LVIS fold 0 各 250 題，seed 0、1、2）：三組平均比 main 最終版高 1.55（95% 信賴區間 +0.78～+2.00）；只用 cycle-semantic 是 +0.82（+0.03～+1.23）。訓練集上圖內傳播多 0.73，但測試集上沒有重現，所以只用 `--cycle-semantic` 也可以。
 - cycle-semantic 是隊友依 [cycle_semantic.md](cycle_semantic.md) 的抽樣比較選出來的，這裡直接沿用，沒有再調參數。上面的完整測試只用來報告。
 
 ## 圖片：5 張參考圖
@@ -68,6 +82,8 @@ python tools/fsvos_propfuse.py --split val --fold 0 --w 1 --score stab_back --pa
 LVIS 的數字低，是因為 250 題只抽到部分類別，沒抽到的類別以 0 分計入平均，只能看相對高低。完整測試集還沒跑。
 
 ## 影片：可信影格
+
+比較對象是 main 最終版的可信幀傳播（`REPORT.md` 4.2），在同一個環境重跑，兩邊共用同一批第一遍預測。
 
 MiniVSPW 驗證類別，5 張參考圖，支援幀抽法和 `fsvos_minivspw.py` 相同（seed 42），分數是 J&F。
 
