@@ -36,6 +36,9 @@ ap.add_argument('--with-support', action='store_true',
 ap.add_argument('--area-gamma', type=float, default=0.0,
                 help='[Ours, round 21] trusted-frame score = stability * min(1, area / median candidate area) ** gamma, '
                      'so frames that cover only a part of the object (often MORE stable) are demoted; 0 = off (stability only)')
+ap.add_argument('--score', default='stab', choices=['stab', 'stab_back'],
+                help='[Ours] trusted-frame score: stab = stability (final setting so far); stab_back = stability * back-projection '
+                     'score, i.e. the frame must also explain the KNOWN reference masks (pass 1 needs --back-score)')
 ap.add_argument('--tag', default='')
 a = ap.parse_args()
 p1 = a.pass1.format(split=a.split, fold=a.fold); p2 = a.pass2.format(split=a.split, fold=a.fold)
@@ -60,7 +63,8 @@ for n, key in enumerate(res):
     c, q = key.split('/')
     z1 = np.load(f'{p1}/masks/{c}_{q}.npz'); z2 = np.load(f'{p2}/masks/{c}_{q}.npz')
     m1, m2, frames = unpack(z1), unpack(z2), [str(f) for f in z1['frames']]
-    ok = [t for t in np.argsort(-z1['stab']) if m1[t].mean() >= 0.002][:a.k]
+    score = z1['stab'] * z1['back'] if a.score == 'stab_back' else z1['stab']
+    ok = [t for t in np.argsort(-score) if m1[t].mean() >= 0.002][:a.k]
     if ok and a.area_gamma > 0:
         cand = [t for t in np.argsort(-z1['stab']) if m1[t].mean() >= 0.002]
         med = np.median([m1[t].mean() for t in cand])

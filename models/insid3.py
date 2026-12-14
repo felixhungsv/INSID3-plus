@@ -18,6 +18,8 @@ reproduced exactly unless enabled:
   * bw_csls_k=k             [round 19] hubness-corrected (CSLS) backward matching
   * bw_knn=k, bw_temp=t     [round 19] k-NN label-fusion vote in backward matching
   * cmn_alpha=a             [round 22] per-image feature mean normalisation (speech CMN)
+  * back_score=True         [video] last_back = soft IoU of the prediction projected back onto
+                            the reference masks (quality score, used with tau_select)
   * split_sep=s, split_dsim=d [round 25] split test on the final mask (statistics: X-means)
                             before cross-image matching
   * self.last_timing        per-stage wall-clock timings (ms) of the last call
@@ -116,6 +118,7 @@ class INSID3(nn.Module):
         basis_eval: bool = False,
         local_matching: bool = False,
         cycle_semantic: bool = False,
+        back_score: bool = False,
     ):
         super().__init__()
         self.cycle_semantic = cycle_semantic
@@ -129,6 +132,7 @@ class INSID3(nn.Module):
                 raise ValueError("Cycle-semantic uses one SS step (0.5) and a leak gate (0.1).")
             tau_ensemble, self_support, ss_max_ref_drop = cuts, 0.5, 0.1
         self.local_matching = local_matching
+        self.back_score = back_score   # [Ours, video] also store last_back (see tau_select branch)
         self.encoder = encoder
         self.device = device
         self.image_size = image_size
@@ -283,8 +287,6 @@ class INSID3(nn.Module):
         timer = _Timer(self.profile)
         timer.start()
         S = ref_images.shape[0]
-        if self.cycle_semantic and S != 1:
-            raise ValueError("Cycle-semantic expects exactly one reference.")
         imgs = torch.cat([ref_images, tgt_image], dim=0).unsqueeze(0)
 
         # Feature extraction
@@ -442,6 +444,15 @@ class INSID3(nn.Module):
             pick = max(ok) if ok else min(range(len(taus)), key=lambda i: abs(taus[i] - self.tau))
             self.last_tau = taus[pick]
             self.last_stab = sum(stab) / len(stab)   # [Ours] stability as a quality score of this prediction
+            if self.back_score:
+                # [Ours, video] second quality score: project the predicted mask back onto the references
+                # (attention, as in cycle-semantic) and measure the soft IoU with their KNOWN masks. Stability
+                # only says that the cuts agree with each other, not that they agree with the references.
+                from .local_matching import back_projection_iou
+                foreground = torch.stack([downsample_mask(ref_masks[s:s+1], h, w).reshape(h, w) for s in range(S)])
+                query = F.normalize(feat_tgt_deb[0].float().flatten(1).T, dim=1)
+                refs = F.normalize(feat_refs_deb[0].float(), dim=1)
+                self.last_back = float(back_projection_iou(refs, query, foreground, preds[pick][None]).mean())
             timer.lap('clustering')
             out = self._finalize_mask(preds[pick], tgt_image)
             timer.lap('finalize')
@@ -452,8 +463,9 @@ class INSID3(nn.Module):
             # per-cut aggregation, pixel-wise majority vote.
             feat_tgt_deb_flat = feat_tgt_deb[0].reshape(C, -1).permute(1, 0)
             votes = torch.zeros(h, w, device=feat_tgt.device)
-            # Match the evaluation branch's per-cluster means for the new preset.
-            prototypes = compute_cluster_prototypes if self.cycle_semantic else compute_cluster_prototypes_fast
+            # Match the evaluation branch's per-cluster means for the new preset; with fast_ops the same
+            # means are computed in one scatter (checked pixel-identical, about 100x faster here).
+            prototypes = compute_cluster_prototypes if self.cycle_semantic and not self.fast_ops else compute_cluster_prototypes_fast
             for labels in scipy_multi_cut(feat_tgt_flat, self.tau_ensemble):
                 cl = labels.reshape(h, w)
                 Kc = int(cl.max().item()) + 1
@@ -465,9 +477,9 @@ class INSID3(nn.Module):
             if self.cycle_semantic:
                 from .local_matching import cycle_semantic_mask
 
-                foreground = downsample_mask(ref_masks[:1], h, w).reshape(h, w)
+                foreground = torch.stack([downsample_mask(ref_masks[s:s+1], h, w).reshape(h, w) for s in range(S)])
                 pred_mask = cycle_semantic_mask(
-                    feat_refs_deb[0, 0], feat_tgt_deb[0], foreground, pred_mask
+                    feat_refs_deb[0], feat_tgt_deb[0], foreground, pred_mask
                 )
                 timer.lap('cycle_semantic')
             out = self._finalize_mask(pred_mask, tgt_image)

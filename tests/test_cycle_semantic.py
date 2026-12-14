@@ -24,8 +24,6 @@ class CycleSemanticTests(unittest.TestCase):
         self.assertEqual(preset.tau_ensemble, [0.5, 0.6, 0.7, 0.8])
         self.assertEqual(preset.self_support, 0.5)
         self.assertAlmostEqual(preset.ss_max_ref_drop, 0.1)
-        with self.assertRaisesRegex(ValueError, "one reference"):
-            preset.predict_mask(torch.empty(2, 3, 4, 4), torch.empty(2, 4, 4), torch.empty(1, 3, 4, 4))
 
     def test_localization_and_odd_grid(self):
         fg = torch.zeros(5, 7, dtype=torch.bool)
@@ -38,6 +36,18 @@ class CycleSemanticTests(unittest.TestCase):
         mg[-1, -1] = False
         self.assertTrue(torch.equal(local_mask(features, target, fg), expected))
         self.assertTrue(torch.equal(cycle_semantic_mask(features, target, fg, mg), expected))
+
+    def test_several_references(self):
+        torch.manual_seed(0)
+        fg = torch.zeros(6, 8, dtype=torch.bool)
+        fg[:, :3] = True
+        ref, target, mg = torch.randn(5, 6, 8), torch.randn(5, 6, 8), torch.rand(6, 8) > 0.5
+        one = cycle_semantic_mask(ref, target, fg, mg)
+        # Repeating a reference, or adding one with an empty mask, must not change the result.
+        self.assertTrue(torch.equal(cycle_semantic_mask(ref[None], target, fg[None], mg), one))
+        self.assertTrue(torch.equal(cycle_semantic_mask(torch.stack([ref] * 3), target, torch.stack([fg] * 3), mg), one))
+        more, masks = torch.stack([ref, torch.randn(5, 6, 8)]), torch.stack([fg, torch.zeros_like(fg)])
+        self.assertTrue(torch.equal(cycle_semantic_mask(more, target, masks, mg), one))
 
     def test_semantic_disagreements(self):
         mg = torch.tensor([[True, True, False, False]])

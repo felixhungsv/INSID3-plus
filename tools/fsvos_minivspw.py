@@ -49,6 +49,9 @@ ap.add_argument('--video-tau-from', default='',
 ap.add_argument('--vss-min-area', type=float, default=0.002, help='pseudo-reference must cover at least this fraction')
 ap.add_argument('--vipmt-support', action='store_true',
                 help='exact VIPMT sampling: support frame drawn from ALL frames; empty supports are dropped')
+ap.add_argument('--back-score', action='store_true',
+                help='[Ours] also save a back-projection score per frame: soft IoU between the 5 reference masks and the '
+                     'prediction projected back onto them (used by fsvos_propfuse.py --score stab_back)')
 ap.add_argument('--out', required=True)
 a = ap.parse_args()
 os.makedirs(f'{a.out}/masks', exist_ok=True)
@@ -76,6 +79,8 @@ class CachedRefINSID3(INSID3):
 
 
 cfg = json.loads(a.cfg)
+if a.back_score:
+    cfg['back_score'] = True
 enc = _build_encoder('large').cuda().eval()
 model = CachedRefINSID3(encoder=enc, resize_to_orig_size=False, fast_ops=True, cluster_method='scipy',
                         mask_refiner='crf' if a.crf else None, **cfg)
@@ -132,7 +137,7 @@ with torch.no_grad():
                                         Image.fromarray(pm[t].astype(np.uint8) * 255))
             refs = (model._ref_images, model._ref_masks, model._orig_ref_size)   # segment() resets state
             frames = sorted(os.listdir(f'{a.root}/{q}/origin'))
-            preds, J, Fs, stabs, taus = [], [], [], [], []
+            preds, J, Fs, stabs, taus, backs = [], [], [], [], [], []
             if a.video_tau_from:
                 zt = np.load(f'{a.video_tau_from}/masks/{c}_{q}.npz')['tau']
                 vals, cnt = np.unique(zt, return_counts=True)
@@ -141,12 +146,12 @@ with torch.no_grad():
                 model._ref_images, model._ref_masks, model._orig_ref_size = refs
                 model.set_target(Image.open(f'{a.root}/{q}/origin/{fr}').convert('RGB'))
                 p = model.segment()
-                stabs.append(getattr(model, 'last_stab', 0.0)); taus.append(getattr(model, 'last_tau', model.tau))
+                stabs.append(getattr(model, 'last_stab', 0.0)); taus.append(getattr(model, 'last_tau', model.tau)); backs.append(getattr(model, 'last_back', 0.0))
                 p = F.interpolate(p[None, None].float(), size=EVAL, mode='nearest')[0, 0].bool().cpu().numpy()
                 g = np.array(Image.open(f'{a.root}/{q}/mask/{fr[:-4]}.png').resize(EVAL[::-1], Image.NEAREST)) == c
                 J.append(db_eval_iou(g, p)); Fs.append(db_eval_boundary(g, p)); preds.append(p)
             np.savez_compressed(f'{a.out}/masks/{c}_{q}.npz', m=np.packbits(np.stack(preds), axis=-1),
-                                frames=np.array(frames), stab=np.array(stabs), tau=np.array(taus), support=np.array([f'{v}/{s}' for v, s in sup_frames]))
+                                frames=np.array(frames), stab=np.array(stabs), tau=np.array(taus), back=np.array(backs), support=np.array([f'{v}/{s}' for v, s in sup_frames]))
             res[key] = dict(cls=c, n=len(frames), J=float(np.sum(J)), F=float(np.sum(Fs)),
                             support=[f'{v}/{s}' for v, s in sup_frames])
             json.dump(res, open(res_path, 'w'))

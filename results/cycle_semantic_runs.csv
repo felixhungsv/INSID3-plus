@@ -1,0 +1,49 @@
+method,dataset,fold,split,shots,crf,num_workers,questions,miou
+original,deepglobe,,test,1,True,0,600,47.45
+cycle-semantic,isic,,test,1,True,0,600,56.62
+original,isic,,test,1,True,0,600,54.93
+original,kvasir,,test,1,True,0,600,58.28
+cycle-semantic,deepglobe,,test,1,True,2,600,51.03
+main final,deepglobe,,test,1,True,2,600,51.62
+original,deepglobe,,test,1,True,2,600,48.76
+cycle-semantic,fss1000,,test,1,True,2,2400,87.67
+main final,fss1000,,test,1,True,2,2400,86.42
+cycle-semantic,isic,,test,1,True,2,600,55.7
+original,isic,,test,1,True,2,600,54.03
+cycle-semantic,kvasir,,test,1,True,2,600,65.94
+main final,kvasir,,test,1,True,2,600,61.69
+original,kvasir,,test,1,True,2,600,59.8
+cycle-semantic,lung,,test,1,True,2,600,87.6
+cycle-semantic,lvis,0,test,1,True,2,2300,43.35
+cycle-semantic,lvis,1,test,1,True,2,2300,44.32
+cycle-semantic,lvis,2,test,1,True,2,2300,46.03
+cycle-semantic,lvis,3,test,1,True,2,2300,49.74
+cycle-semantic,lvis,4,test,1,True,2,2300,41.66
+cycle-semantic,lvis,5,test,1,True,2,2300,46.75
+cycle-semantic,lvis,6,test,1,True,2,2300,50.23
+cycle-semantic,lvis,7,test,1,True,2,2300,44.12
+cycle-semantic,lvis,8,test,1,True,2,2300,44.75
+cycle-semantic,lvis,9,test,1,True,2,2300,43.6
+cycle-semantic,pascal5i,0,test,1,True,2,1000,74.88
+main final,pascal5i,0,test,1,True,2,1000,71.85
+cycle-semantic,pascal5i,1,test,1,True,2,1000,78.3
+main final,pascal5i,1,test,1,True,2,1000,76.5
+cycle-semantic,pascal5i,2,test,1,True,2,1000,77.4
+main final,pascal5i,2,test,1,True,2,1000,74.85
+cycle-semantic,pascal5i,3,test,1,True,2,1000,72.55
+main final,pascal5i,3,test,1,True,2,1000,69.87
+cycle-semantic,perseg,,test,1,True,2,176,95.1
+main final,perseg,,test,1,True,2,176,92.87
+original,perseg,,test,1,True,2,176,92.58
+cycle-semantic,coco,0,train,5,False,2,250,64.64
+cycle-semantic + intra-prop,coco,0,train,5,False,2,250,65.4
+main final,coco,0,train,5,False,2,250,64.32
+original,coco,0,train,5,False,2,250,62.28
+cycle-semantic,coco,1,train,5,False,2,250,66.64
+cycle-semantic + intra-prop,coco,1,train,5,False,2,250,67.01
+main final,coco,1,train,5,False,2,250,65.18
+original,coco,1,train,5,False,2,250,63.61
+cycle-semantic,lvis,0,train,5,False,2,250,13.34
+cycle-semantic + intra-prop,lvis,0,train,5,False,2,250,13.69
+main final,lvis,0,train,5,False,2,250,13.43
+original,lvis,0,train,5,False,2,250,12.46
